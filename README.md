@@ -1,70 +1,98 @@
-# Getting Started with Create React App
+# Weather Sounds (Webpack, Vanilla JS)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Цель
+Интерактивное веб‑приложение на чистом JavaScript для воспроизведения звуков природы (лето, дождь, зима) с регулировкой громкости, сменой фоновых изображений и корректной остановкой/возобновлением аудио. Проект демонстрирует настройку полноценного Webpack пайплайна (dev/prod), работу со статикой (иконки, картинки, шрифты, аудио), Sass, ESLint и webpack‑dev‑server.
 
-## Available Scripts
+## Задача и функциональные требования
+- Кнопки для запуска звуков природы: summer, rain, winter.
+- Звуки не накладываются: при запуске нового предыдущий останавливается.
+- Поведение при повторном нажатии: пауза → повторное нажатие продолжает воспроизведение.
+- Регулятор громкости (range input) с мгновенным применением к текущему звуку.
+- После нажатия на кнопку меняется фон страницы под выбранный звук.
+- Заголовки меняются динамически:
+  - Title вкладки браузера под текущую мелодию и её состояние (Paused).
+  - Заголовок страницы (h1) под текущую мелодию с плавной анимацией.
 
-In the project directory, you can run:
+## Технологии и ключевые моменты
+- Webpack 5: разделение конфигов на development/production, очистка `dist`, копирование статики.
+- Sass (Dart Sass) + css-loader + style-loader; переход на modern API (без legacy JS API предупреждений).
+- Обработка статики через asset modules и CopyWebpackPlugin (иконки, картинки, шрифты, аудио, favicon).
+- ESLint (eslint:recommended) для dev‑режима.
+- Vanilla JS без фреймворков.
 
-### `npm start`
+## Структура репозитория
+```
+├─ assets/                 # изображения, иконки, аудио
+│  ├─ icons/
+│  ├─ sounds/
+│  ├─ *.jpg
+├─ fonts/                  # шрифты Roboto
+├─ public/
+│  └─ favicon.ico
+├─ src/
+│  ├─ index.html           # шаблон HtmlWebpackPlugin
+│  ├─ index.js             # точка входа (импорт App.js)
+│  ├─ App.js               # основная логика приложения
+│  └─ styles/
+│     └─ main.scss         # стили (glassmorphism, анимации, адаптив)
+├─ dist/                   # сборка (git-игнорится обычно)
+├─ webpack.common.js       # общий конфиг webpack
+├─ webpack.dev.js          # dev-конфиг (sourcemap, dev-server)
+├─ webpack.prod.js         # prod-конфиг (minify, source-map)
+├─ .eslintrc.js            # конфиг ESLint
+├─ .babelrc                # Babel (preset-env)
+└─ package.json
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Взаимодействие модулей:
+- `src/index.html` — шаблон страницы; итоговая `dist/index.html` генерируется HtmlWebpackPlugin.
+- `src/index.js` — импортирует `App.js`, который навешивает обработчики и управляет DOM/Audio.
+- `src/App.js` — единый класс `WeatherSoundsApp` управляет:
+  - кнопками звуков (play/pause/resume, переключение без наложения),
+  - громкостью (`input[type=range]`),
+  - фоном страницы и фонами кнопок,
+  - заголовком вкладки (`document.title`) и заголовком страницы (`.title`).
+- `src/styles/main.scss` — стили интерфейса (размытие фона, стеклянные панели, анимации заголовка и кнопок).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Как запустить
+Требования: Node.js 18+ (рекомендовано), npm.
 
-### `npm test`
+Установка зависимостей:
+```bash
+npm install
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Запуск в режиме разработки (webpack-dev-server на порту 3000):
+```bash
+npm run dev
+```
+Откройте `http://localhost:3000` в браузере.
 
-### `npm run build`
+Production-сборка:
+```bash
+npm run build
+```
+Готовые файлы появятся в папке `dist/`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Линтинг:
+```bash
+npm run lint
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Использование
+- Нажмите на одну из кнопок (☀️ summer / 🌧 rain / ❄️ winter) — начнётся воспроизведение соответствующего звука.
+- Повторное нажатие ставит на паузу, следующее — продолжает воспроизведение.
+- Ползунком меняйте громкость (эффект применяется сразу).
+- Фон страницы и заголовки меняются под текущую мелодию.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Важные детали
+- Файлы аудио и изображений не оптимизируются в рамках задания, поэтому возможны предупреждения webpack о размерах — это ожидаемо.
+- Для устранения предупреждения Dart Sass о legacy JS API использован современный API через `sass-loader@^16` и опцию `api: 'modern'`.
+- Путь к статике настраивается через CopyWebpackPlugin и asset modules; в JS фон устанавливается абсолютным путём внутри `dist` (`assets/...`).
+- Приложение написано без React (vanilla JS), чтобы сфокусироваться на настройке сборки и нативной работе с DOM/Audio API.
 
-### `npm run eject`
+## Проверка
+- Dev: проверьте переключение звуков, отсутствие наложения, паузу/продолжение, изменение фона, работу громкости, изменение заголовков.
+- Prod: выполните `npm run build` и откройте `dist/index.html` через простой сервер (например, `npx serve dist`).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Если потребуется, можно легко расширить количество звуков, добавив файлы в `assets/sounds/` и описание в `App.js` (объект `this.sounds`).
